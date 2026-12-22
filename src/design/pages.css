@@ -254,3 +254,28 @@
 .wire-cell[data-text='true'] { flex-direction: column; align-items: stretch; gap: 4px; border: 0; padding: 0; }
 .wire-cell[data-text='true'] span { height: 5px; background: var(--border-strong); border-radius: 3px; }
 .dr-title { display: inline; font-size: var(--text-md); font-family: var(--font-ui); }
+
+/* ---------- Action menu ---------- */
+.action-menu {
+  position: fixed; z-index: 150; min-width: 220px; max-width: min(320px, calc(100vw - 16px)); padding: var(--space-1);
+  background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-md); box-shadow: var(--shadow-2);
+  display: flex; flex-direction: column;
+}
+.action-menu-item {
+  display: flex; align-items: center; gap: var(--space-3); min-height: var(--touch); padding: 0 var(--space-3); width: 100%;
+  border: 0; border-radius: var(--radius-sm); background: none; color: var(--text); text-align: left; text-decoration: none; cursor: pointer; font-size: var(--text-sm); font-weight: 600;
+}
+.action-menu-item svg { width: 18px; height: 18px; flex: none; color: var(--accent-text); }
+.action-menu-item:hover, .action-menu-item:focus-visible { background: var(--surface-2); }
+.action-menu-item[aria-disabled='true'] { color: var(--text-muted); cursor: default; }
+.action-menu-item[aria-disabled='true'] svg { color: var(--text-muted); }
+.action-menu-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.action-menu-text .muted { font-weight: 400; white-space: normal; }
+
+/* ---------- Landing / sign-in ---------- */
+.landing { min-height: 100dvh; display: grid; place-items: center; padding: var(--space-6) var(--space-4); background: var(--bg); }
+.landing-card { width: min(480px, 100%); display: flex; flex-direction: column; align-items: center; gap: var(--space-6); }
+.landing-title { font-size: var(--text-2xl); }
+.landing-tagline { font-family: var(--font-reading); font-size: var(--text-lg); color: var(--text); font-style: italic; max-width: 32ch; }
+.landing-actions { display: flex; flex-direction: column; gap: var(--space-3); width: 100%; }
+.landing-skip { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); padding-top: var(--space-4); border-top: 1px dashed var(--border-strong); width: 100%; text-align: center; }

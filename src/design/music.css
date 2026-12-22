@@ -75,7 +75,7 @@
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
 .legend i { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; font-style: normal; font-size: 9px; font-weight: 800; color: var(--studio-black); border: 1.5px solid var(--studio-black); }
 .legend i.root { background: var(--muted-gold); }
-.legend i.tone { background: var(--ivory); }
+.legend i.chordtone { background: var(--ivory); }
 .legend i.bass { background: var(--muted-blue); border-radius: 3px; }
 
 /* ================= Chord explorer ================= */

@@ -4,8 +4,10 @@ import { ChevronLeft, ChevronRight, Settings2, X, WifiOff, RefreshCw } from 'luc
 import { useApp, type PerfTheme } from '../state/store';
 import { OFFICIAL_SETLISTS, getSong, resolveKeyTokens, type SetlistItem } from '../content';
 import { buildSheet } from '../content/sheet';
-import { formatKey, parseKey, type Key } from '../music';
+import { formatChord, formatKey, parseKey, type Chord, type Key } from '../music';
+import type { InstrumentId } from '../content/types';
 import { ChordSheet } from '../components/music/ChordSheet';
+import { ChordExplorer } from '../components/music/ChordExplorer';
 import { KeyControl } from '../components/music/KeyControl';
 import { Dialog, Segmented } from '../components/ui';
 import type { MessageKey } from '../i18n';
@@ -56,6 +58,8 @@ export function PerformancePage() {
   const transition = item?.transition ? resolveKeyTokens(item.transition, { key, nextKey: keyOfItem(index + 1) }) : '';
   const transitionAdjusted = !!item?.transition && !!key && !!baseKey && formatKey(key) !== formatKey(baseKey);
   const [controlsOpen, setControlsOpen] = useState(false);
+  // Tap a chord to preview ways to play it; starts on the user's selected instrument.
+  const [preview, setPreview] = useState<{ chord: Chord; key: Key; instrument: InstrumentId } | null>(null);
   const [view, setView] = useState<'lyrics' | 'chords'>('lyrics');
   const sectionEls = useRef(new Map<string, HTMLElement>());
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -65,7 +69,7 @@ export function PerformancePage() {
 
   // Auto-scroll: gentle continuous scroll; stops at the end.
   useEffect(() => {
-    if (!state.perf.autoscroll) return;
+    if (!state.perf.autoscroll || preview) return; // never scroll under an open chord preview
     let raf = 0; let last = performance.now();
     const step = (now: number) => {
       const dy = ((now - last) / 1000) * state.perf.speed * 8;
@@ -75,7 +79,7 @@ export function PerformancePage() {
     };
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
-  }, [state.perf.autoscroll, state.perf.speed, index]);
+  }, [state.perf.autoscroll, state.perf.speed, index, preview]);
 
   // Keyboard / foot-pedal style shortcuts (page-turner pedals emit arrow or page keys).
   useEffect(() => {
@@ -124,7 +128,7 @@ export function PerformancePage() {
 
       <main className="perf-body" ref={bodyRef} id="main">
         {sheet ? (
-          <ChordSheet sheet={sheet} notation={state.notation} view={view} columns
+          <ChordSheet sheet={sheet} notation={state.notation} view={view} columns onChord={(chord, k) => setPreview({ chord, key: k, instrument: state.current })}
             sectionRefs={(fid, el) => { if (el) sectionEls.current.set(fid, el); else sectionEls.current.delete(fid); }} />
         ) : (
           <div className="card stack-sm" style={{ maxWidth: 640 }}>
@@ -147,6 +151,10 @@ export function PerformancePage() {
         </div>
         <button type="button" className="btn btn-primary" onClick={() => go(index + 1)} disabled={index >= items.length - 1} aria-label={t('performance.nextSong')}><span className="hide-sm">{t('performance.nextSong')}</span><ChevronRight aria-hidden /></button>
       </nav>
+
+      <Dialog open={!!preview} onClose={() => setPreview(null)} drawer wide title={preview ? `${formatChord(preview.chord)} · ${t('chord.explorer')}` : ''}>
+        {preview && <ChordExplorer compact chord={preview.chord} songKey={preview.key} instrument={preview.instrument} onInstrument={(i) => setPreview({ ...preview, instrument: i })} />}
+      </Dialog>
 
       <Dialog open={controlsOpen} onClose={() => setControlsOpen(false)} title={t('performance.controls')} drawer>
         <div className="stack">

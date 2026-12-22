@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Bell, ChevronRight, FileMusic, Home, LogOut, RefreshCw, ShieldAlert, UserRound } from 'lucide-react';
 import { useApp, type NotationPref, type PerfTheme, type RoleId, type ThemePref } from '../state/store';
 import { BIBLE_TRANSLATIONS, OFFICIAL_SETLISTS, SOURCE_PUBLICATION, getSong } from '../content';
@@ -125,7 +125,7 @@ export function SettingsPage() {
               <button type="button" className="btn btn-danger" onClick={() => { reset(); setConfirm(false); }}>{t('common.yes')}, {t('common.reset').toLowerCase()}</button>
               <button type="button" className="btn" onClick={() => setConfirm(false)}>{t('common.cancel')}</button>
             </>}
-            <Link className="btn btn-ghost" to="/welcome">Replay onboarding</Link>
+            <Link className="btn btn-ghost" to="/welcome?replay=1">Replay onboarding</Link>
           </div>
         </section>
       </div>
@@ -137,6 +137,7 @@ export function SettingsPage() {
 
 export function AccountPage() {
   const { state, update, t } = useApp();
+  const navigate = useNavigate();
   const [mode, setMode] = useState<'signin' | 'create'>('create');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -150,7 +151,7 @@ export function AccountPage() {
           <div className="row-tight"><div className="avatar" aria-hidden="true"><UserRound /></div><div><b>{state.account.name}</b><div className="small muted">{state.account.email}</div></div></div>
           <p className="small">{t('account.signedInAs', { name: state.account.name })}</p>
           <p className="small">Roles: {[t('roles.musician'), ...state.roles.map((r) => t(`roles.${r}` as MessageKey))].join(', ')}</p>
-          <div className="row-tight"><Link className="btn" to="/settings">{t('nav.settings')}</Link><button type="button" className="btn btn-danger" onClick={() => update({ account: null, roles: [] })}><LogOut aria-hidden />{t('account.signOut')}</button></div>
+          <div className="row-tight"><Link className="btn" to="/settings">{t('nav.settings')}</Link><button type="button" className="btn btn-danger" onClick={() => { update({ account: null, roles: [] }); navigate('/landing'); }}><LogOut aria-hidden />{t('account.signOut')}</button></div>
           <p className="xsmall muted">{t('account.simulated')}</p>
         </div>
       </div>

@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Search, SlidersHorizontal, Star, FlaskConical, FileText, CheckCircle2, X } from 'lucide-react';
-import { useApp } from '../state/store';
+import { Search, SlidersHorizontal, Star, FlaskConical, FileText, CheckCircle2, X, Download, GraduationCap } from 'lucide-react';
+import { useApp, useSimulatedDownload } from '../state/store';
 import { ALL_SONGS, CATEGORY_RANGES, type Song } from '../content';
 import { formatKey, parseKey } from '../music';
 import type { MessageKey } from '../i18n';
-import { Dialog, EmptyState, PageHeader, Segmented } from '../components/ui';
+import { ActionMenu, Dialog, EmptyState, PageHeader, Segmented } from '../components/ui';
 
 type SourceFilter = 'all' | 'songbook' | 'demo' | 'additional';
 type Layout = 'list' | 'table' | 'grouped';
@@ -31,6 +31,7 @@ export function matchesQuery(song: Song, q: string): boolean {
 
 export function SongbookPage() {
   const { state, update, t } = useApp();
+  const download = useSimulatedDownload();
   const [params, setParams] = useSearchParams();
   const q = params.get('q') ?? '';
   const [source, setSource] = useState<SourceFilter>('all');
@@ -89,13 +90,15 @@ export function SongbookPage() {
 
   const row = (s: Song) => {
     const fav = state.favourites.includes(s.id);
-    const offline = state.downloads[`song:${s.id}`]?.state === 'available';
+    const dlState = state.downloads[`song:${s.id}`]?.state;
+    const offline = dlState === 'available';
+    const offlineAllowed = s.permissions.offline === 'granted' || s.permissions.offline === 'owned';
     return (
       <div className="song-row-wrap" key={s.id}>
         <Link to={`/songbook/${s.id}`} className="song-row">
           <span className="song-num">{s.displayNumber}</span>
           <span style={{ minWidth: 0 }}>
-            <span className="song-title" style={{ display: 'block' }}>{s.title}</span>
+            <span className="song-title" style={{ display: 'block' }}>{s.title}{fav && <Star aria-label={t('common.favourite')} role="img" width={13} height={13} fill="currentColor" style={{ color: 'var(--accent-text)', marginLeft: 6, verticalAlign: '-1px', display: 'inline-block' }} />}</span>
             <span className="song-meta">
               <span>{categoryLabel(s)}</span>
               {s.arrangements.length > 0
@@ -107,9 +110,13 @@ export function SongbookPage() {
           </span>
           <span className="key-chip" aria-label={s.originalKey.value ? `${t('song.originalKey')} ${s.originalKey.value}` : `${t('song.originalKey')}: —`}>{s.originalKey.value ? formatKey(parseKey(s.originalKey.value)!, 'unicode') : '—'}</span>
         </Link>
-        <button type="button" className="btn btn-ghost btn-icon fav-btn" aria-pressed={fav} aria-label={`${fav ? t('common.unfavourite') : t('common.favourite')}: ${s.title}`} onClick={() => toggleFav(s.id)}>
-          <Star aria-hidden fill={fav ? 'currentColor' : 'none'} style={{ color: fav ? 'var(--accent-text)' : undefined }} />
-        </button>
+        <ActionMenu label={t('songbook.moreActions', { title: s.title })} items={[
+          { key: 'fav', icon: <Star aria-hidden fill={fav ? 'currentColor' : 'none'} />, label: fav ? t('common.unfavourite') : t('common.favourite'), onSelect: () => toggleFav(s.id) },
+          offlineAllowed
+            ? { key: 'dl', icon: <Download aria-hidden />, label: dlState === 'available' ? t('offline.available') : dlState === 'downloading' ? t('offline.downloading') : t('common.download'), disabled: dlState === 'available' || dlState === 'downloading', onSelect: () => download(`song:${s.id}`) }
+            : { key: 'dl', icon: <Download aria-hidden />, label: t('offline.restricted'), disabled: true, hint: t('offline.restrictedWhy') },
+          { key: 'learn', icon: <GraduationCap aria-hidden />, label: t('songbook.learn'), to: s.relatedLessons[0] ? `/academy/lesson/${s.relatedLessons[0]}` : '/academy' },
+        ]} />
       </div>
     );
   };

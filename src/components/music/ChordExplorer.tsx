@@ -20,7 +20,8 @@ function relatedLessonIds(chord: Chord): string[] {
   return ids;
 }
 
-export function ChordExplorer({ chord, songKey, instrument, onInstrument }: { chord: Chord; songKey?: Key; instrument: InstrumentId; onInstrument?: (i: InstrumentId) => void }) {
+/** `compact` omits links that leave the page (used in performance mode so the performer never loses their place). */
+export function ChordExplorer({ chord, songKey, instrument, onInstrument, compact = false }: { chord: Chord; songKey?: Key; instrument: InstrumentId; onInstrument?: (i: InstrumentId) => void; compact?: boolean }) {
   const { t, state } = useApp();
   const a = useMemo(() => analyseChord(chord), [chord]);
   const voicings = useMemo(() => pianoVoicings(chord), [chord]);
@@ -133,7 +134,7 @@ export function ChordExplorer({ chord, songKey, instrument, onInstrument }: { ch
         </TabPanel>
       )}
 
-      <div className="stack-sm">
+      {!compact && <div className="stack-sm">
         <div className="eyebrow">{t('chord.lessons')}</div>
         <div className="row-tight">
           {relatedLessonIds(chord).map((id) => {
@@ -142,7 +143,7 @@ export function ChordExplorer({ chord, songKey, instrument, onInstrument }: { ch
           })}
           <Link className="btn btn-sm btn-ghost" to={`/toolkit/chords?chord=${encodeURIComponent(formatChord(chord, 'standard', 'ascii'))}`}>Chord dictionary</Link>
         </div>
-      </div>
+      </div>}
     </div>
   );
 }

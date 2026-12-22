@@ -5,6 +5,7 @@ import { AppShell } from './components/layout/AppShell';
 import { LoadingRows } from './components/ui';
 import { HomePage } from './routes/Home';
 import { OnboardingPage } from './routes/Onboarding';
+import { LandingPage, SignInPage } from './routes/Landing';
 import { SongbookPage } from './routes/Songbook';
 import { SongPage } from './routes/Song';
 import { SetlistsPage, OfficialSetlistPage, PersonalSetlistPage } from './routes/Setlists';
@@ -30,7 +31,7 @@ function Shell({ children }: { children: ReactNode }) {
 
 function HomeGate() {
   const { state, embed } = useApp();
-  if (!state.onboarded && !embed) return <Navigate to="/welcome" replace />;
+  if (!state.onboarded && !embed) return <Navigate to="/landing" replace />;
   return <Shell><HomePage /></Shell>;
 }
 
@@ -42,6 +43,8 @@ export function App() {
         <Suspense fallback={<div className="page"><LoadingRows /></div>}>
           <Routes>
             <Route path="/" element={<HomeGate />} />
+            <Route path="/landing" element={<LandingPage />} />
+            <Route path="/sign-in" element={<SignInPage />} />
             <Route path="/welcome" element={<OnboardingPage />} />
             <Route path="/songbook" element={<Shell><SongbookPage /></Shell>} />
             <Route path="/songbook/:songId" element={<Shell><SongPage /></Shell>} />

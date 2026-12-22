@@ -180,8 +180,9 @@ function Discovery() {
 
 function InformationArchitecture() {
   const tree: [string, string[]][] = [
+    ['Landing & access', ['Landing: logo, slogan, create account, sign in', 'Sign in (simulated) for returning users', 'Create account → onboarding from language', 'Prototype-only skip (removed before production)']],
     ['Home', ['Playing today', 'Next service', 'Continue learning', 'Recent', 'Favourites', 'Featured study', 'Offline readiness']],
-    ['Songbook', ['Search & filters', 'Song detail → arrangement, key, instrument, chord explorer', 'Sheet music', 'Performance mode']],
+    ['Songbook', ['Search & filters', 'Song row ⋮ menu: favourite, download, learn', 'Song detail → arrangement, key, instrument, chord explorer', 'Sheet music', 'Performance mode (tap a chord → preview for your instrument)']],
     ['Setlists', ['Official (versioned, read-only) → song in setlist context → performance', 'My setlists (signed in)']],
     ['Music Academy', ['Courses & pathways → lessons', 'Reference library', 'Quizzes, exercises, ear training, practice studio']],
     ['Spiritual Foundations', ['Topics', 'Studies (author-written)']],
@@ -225,8 +226,9 @@ function Wireframes() {
   return (
     <Section id="wireframes" title="Low-fidelity wireframes" intro="Structure before styling. These informed the high-fidelity screens; each links to its live counterpart in the responsive section.">
       <div className="wire-grid">
+ <Wire title="Landing (mobile)" rows={['!Logo', 'App name · slogan', 'Create account', 'Sign in', 'Skip for now (prototype only)']} />
         <Wire title="Home (mobile)" rows={['#Logo|Instrument|Account', 'Greeting', '!Next service · setlist · changed badge', 'Continue learning|Featured study', '~', 'Favourites', '#Home|Songs|Sets|Learn|Faith']} />
-        <Wire title="Songbook (mobile)" rows={['#Back|Songbook|Filter', 'Search title / number / first line', 'Source chips', '!Song row: № · title · key · badges', '!Song row', '!Song row', '#Home|Songs|Sets|Learn|Faith']} />
+        <Wire title="Songbook (mobile) — ⋮ menu: favourite, download, learn" rows={['#Back|Songbook|Filter', 'Search title / number / first line', 'Source chips', '!Song row: № · title · key · badges · ⋮ menu', '!Song row · ⋮', '!Song row · ⋮', '#Home|Songs|Sets|Learn|Faith']} />
         <Wire title="Song detail (mobile)" rows={['#Back|Title|★', 'Arrangement selector', 'Key −|A|+|Reset', 'Notation|View|Capo', 'Instrument strip: chords in song', '!Chord over lyric sheet', '~', 'Perform|Add to setlist']} />
         <Wire title="Official setlist (mobile)" rows={['#Back|Sunday Worship|⋯', 'Official · v3 · what changed', 'Rehearsal notes', '!1 · Song · arrangement · key', '!2 · Song · key', 'Download|Start performance']} />
         <Wire title="Lesson (mobile)" rows={['#Back|Lesson|✓', 'Objectives|Prerequisites', '~', '!Interactive keyboard / table', 'Check your understanding', 'On your instrument', 'Related lessons']} />
@@ -447,7 +449,7 @@ function SongbookLayouts() {
 
 const SCREENS: Record<string, string> = {
   Home: '/', Songbook: '/songbook', 'Song detail': '/songbook/demo-morning-light', 'Official setlist': '/setlists/official/sunday-2027-01-03',
-  Lesson: '/academy/lesson/extended-chords', Study: '/foundations/col-3-16', Toolkit: '/toolkit/chords?chord=Dm9', Onboarding: '/welcome',
+  Lesson: '/academy/lesson/extended-chords', Study: '/foundations/col-3-16', Toolkit: '/toolkit/chords?chord=Dm9', Landing: '/landing', 'Sign in': '/sign-in', Onboarding: '/welcome',
 };
 
 function Responsive() {

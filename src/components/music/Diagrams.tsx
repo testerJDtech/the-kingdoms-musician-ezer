@@ -185,7 +185,7 @@ export function DiagramLegend() {
   return (
     <div className="legend" aria-hidden="true">
       <span><i className="root">R</i>Root</span>
-      <span><i className="tone">3</i>Chord tone (degree)</span>
+      <span><i className="chordtone">3</i>Chord tone (degree)</span>
       <span><i className="bass">B</i>Bass / left hand</span>
     </div>
   );

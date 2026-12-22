@@ -16,7 +16,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173. First visit shows onboarding (or press “Skip setup”). The review gallery is at **http://localhost:5173/design-review**.
+Open http://localhost:5173. First visit shows the landing page: **Create account** (simulated, then onboarding from language), **Sign in** (simulated; any valid-looking email and 8+ character password), or the prototype-only **Skip for now** to enter as a guest. The review gallery is at **http://localhost:5173/design-review**.
 
 Production-style preview:
 

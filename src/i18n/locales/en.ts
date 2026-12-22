@@ -44,7 +44,16 @@ const en = {
     prefsTitle: 'Musical preferences', notation: 'Chord notation', voicing: 'Default piano voicing', appearance: 'Appearance', approach: 'Preferred learning approach',
     accountTitle: 'Save your progress?', accountBody: 'An account keeps your instruments, favourites, setlists and learning progress across devices. Browsing published content never requires one.',
     createAccount: 'Create account (simulated)', signIn: 'Sign in (simulated)', guest: 'Continue as guest',
-    finishTitle: 'Your workspace is ready', finish: 'Go to my workspace', skipAll: 'Skip setup',
+    instrumentsRequired: 'Select at least one instrument to continue.', alreadyHave: 'Already have an account?', accountName: 'Display name', finishTitle: 'Your workspace is ready', finish: 'Go to my workspace', skipAll: 'Skip setup',
+  },
+  landing: {
+    createAccount: 'Create account', signIn: 'Sign in', skip: 'Skip for now', prototypeOnly: 'Prototype only',
+    skipNote: 'Prototype shortcut: continues as a guest. It will be removed before production.', simulated: 'Sign-in and account creation are simulated. Nothing leaves this device.',
+  },
+  signin: {
+    title: 'Welcome back', help: 'Sign in to restore your instruments, favourites, setlists and progress.', submit: 'Sign in', newHere: 'New here?',
+    emailInvalid: 'Enter an email address in the format name@example.com.', passwordShort: 'Enter your password (at least 8 characters in this simulation).',
+    restored: 'Simulated sign-in restores a demonstration profile: piano and guitar, with sample favourites and a personal setlist.', back: 'Back to start',
   },
   instruments: { piano: 'Piano & keyboard', guitar: 'Guitar', bass: 'Bass guitar', pianoShort: 'Piano', guitarShort: 'Guitar', bassShort: 'Bass' },
   levels: { 'complete-beginner': 'Complete beginner', beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced' },
@@ -66,7 +75,7 @@ const en = {
     noResultsHelp: 'Try a song number (e.g. 359), a shorter title, or clear the filters.',
     key: 'Key', category: 'Category', topic: 'Topic', difficulty: 'Difficulty', style: 'Arrangement style', instrument: 'Instrument resources',
     offline: 'Available offline', additional: 'Additional church songs', source: 'Original songbook', demo: 'Demonstration songs',
-    chartAvailable: 'Chord chart', metadataOnly: 'Metadata only', arrangements: '{n} arrangements', arrangementOne: '1 arrangement', layoutList: 'List', layoutTable: 'Table', layoutGrouped: 'By section',
+    chartAvailable: 'Chord chart', learn: 'Learn', moreActions: 'More actions: {title}', metadataOnly: 'Metadata only', arrangements: '{n} arrangements', arrangementOne: '1 arrangement', layoutList: 'List', layoutTable: 'Table', layoutGrouped: 'By section',
     number: 'No.', titleCol: 'Title', firstLine: 'First line',
   },
   song: {

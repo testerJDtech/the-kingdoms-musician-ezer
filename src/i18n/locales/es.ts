@@ -55,6 +55,8 @@ const es: DeepPartial<Messages> = {
     createAccount: 'Crear cuenta (simulado)', signIn: 'Iniciar sesión (simulado)', guest: 'Continuar como invitado',
     finishTitle: 'Tu espacio de trabajo está listo', finish: 'Ir a mi espacio de trabajo', skipAll: 'Omitir configuración',
   },
+  landing: { createAccount: 'Crear cuenta', signIn: 'Iniciar sesión', skip: 'Omitir por ahora', prototypeOnly: 'Solo prototipo' },
+  signin: { title: 'Bienvenido de nuevo', submit: 'Iniciar sesión', newHere: '¿Eres nuevo?' },
   instruments: { piano: 'Piano y teclado', guitar: 'Guitarra', bass: 'Bajo eléctrico', pianoShort: 'Piano', guitarShort: 'Guitarra', bassShort: 'Bajo' },
   levels: { 'complete-beginner': 'Principiante absoluto', beginner: 'Principiante', intermediate: 'Intermedio', advanced: 'Avanzado' },
   difficulty: { beginner: 'Principiante', intermediate: 'Intermedio', advanced: 'Avanzado' },
@@ -75,7 +77,7 @@ const es: DeepPartial<Messages> = {
     noResultsHelp: 'Prueba con un número (p. ej. 359), un título más corto o borra los filtros.',
     key: 'Tonalidad', category: 'Categoría', topic: 'Tema', difficulty: 'Dificultad', style: 'Estilo de arreglo', instrument: 'Recursos por instrumento',
     offline: 'Disponible sin conexión', additional: 'Canciones adicionales de la iglesia', source: 'Cancionero original', demo: 'Canciones de demostración',
-    chartAvailable: 'Cifrado', metadataOnly: 'Solo metadatos', arrangements: '{n} arreglos', arrangementOne: '1 arreglo', layoutList: 'Lista', layoutTable: 'Tabla', layoutGrouped: 'Por sección',
+    chartAvailable: 'Cifrado', learn: 'Aprender', moreActions: 'Más acciones: {title}', metadataOnly: 'Solo metadatos', arrangements: '{n} arreglos', arrangementOne: '1 arreglo', layoutList: 'Lista', layoutTable: 'Tabla', layoutGrouped: 'Por sección',
     number: 'N.º', titleCol: 'Título', firstLine: 'Primera línea',
   },
   song: {

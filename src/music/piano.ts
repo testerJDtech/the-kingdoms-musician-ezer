@@ -116,26 +116,48 @@ export function basicVoicing(chord: Chord): PianoVoicing {
   };
 }
 
+/**
+ * An extension (9th, 11th, 13th, added tone) voiced a semitone BELOW another chord tone makes a cluster
+ * (e.g. E directly under F in Dm9). Lift such extensions an octave so they sit on top, where they belong.
+ * Chord tones (e.g. the B–C of a close Cmaj7) are left alone: that colour is part of the chord.
+ */
+function liftExtensionClusters(rh: VoicedNote[]): VoicedNote[] {
+  const out = rh.map((n) => ({ ...n }));
+  for (let guard = 0; guard < out.length; guard++) {
+    out.sort((a, b) => a.midi - b.midi);
+    const i = out.findIndex((n, k) => k < out.length - 1 && out[k + 1].midi - n.midi === 1 && (n.role === 'extension' || n.role === 'added'));
+    if (i < 0) break;
+    out[i].midi += 12;
+  }
+  return out.sort((a, b) => a.midi - b.midi);
+}
+
 const INVERSION_NAMES = ['Root position', 'First inversion', 'Second inversion', 'Third inversion', 'Fourth inversion'];
 
 export function inversions(chord: Chord): PianoVoicing[] {
   const a = analyseChord(chord);
   const { tones, omitted } = basicRightHandTones(chord);
   if (tones.length > 4) return [];
-  return tones.map((_, i) => {
+  const seen = new Set<string>();
+  const result: PianoVoicing[] = [];
+  tones.forEach((_, i) => {
     const rotated = [...tones.slice(i), ...tones.slice(0, i)];
-    const rh = voiceStack(rotated, RH_MIN);
-    return {
+    const rh = liftExtensionClusters(voiceStack(rotated, RH_MIN));
+    const sig = rh.map((n) => n.midi).join(',');
+    if (seen.has(sig)) return; // lifting can turn an inversion into one already listed
+    seen.add(sig);
+    result.push({
       id: `inv-${i}`,
       name: INVERSION_NAMES[i] ?? `Inversion ${i}`,
       complexity: i === 0 ? 'basic' : 'inversion',
-      description: i === 0 ? 'Lowest right-hand note is the root (or first essential tone).' : `Lowest right-hand note is the ${rotated[0].degree}.`,
+      description: i === 0 ? 'Lowest right-hand note is the root (or first essential tone).' : `Lowest right-hand note is the ${rh[0].degree}.`,
       leftHand: [bassNote(chord, a.tones)],
       rightHand: rh,
       omitted,
       fingering: { left: lhFingering(1), right: rhFingering(rh.length) },
-    } satisfies PianoVoicing;
+    } satisfies PianoVoicing);
   });
+  return result;
 }
 
 /** Spread (open) voicing: LH root + fifth or seventh, RH the remaining tones. Same harmony, wider spacing. */

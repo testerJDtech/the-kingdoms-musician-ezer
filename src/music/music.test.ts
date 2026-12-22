@@ -244,6 +244,25 @@ describe('piano voicings', () => {
     expect(inv.map((v) => v.rightHand[0].degree)).toEqual(['1', '3', '5', '7']);
   });
 
+  it('Dm9: basic voicing is D | F C E and no inversion clusters the 9th under the 3rd', () => {
+    const c = parseChord('Dm9');
+    const basic = basicVoicing(c);
+    expect(formatNote(basic.leftHand[0].note)).toBe('D');
+    expect(basic.rightHand.map((n) => formatNote(n.note))).toEqual(['F', 'C', 'E']);
+    expect(basic.omitted.map((o) => o.degree)).toEqual(['1', '5']);
+    for (const chordName of ['Dm9', 'Cmaj9', 'G9', 'Am11', 'Bbadd9', 'D9']) {
+      for (const v of inversions(parseChord(chordName))) {
+        const rh = v.rightHand;
+        for (let i = 0; i < rh.length - 1; i++) {
+          const clustered = rh[i + 1].midi - rh[i].midi === 1 && (rh[i].role === 'extension' || rh[i].role === 'added');
+          expect(clustered, `${chordName} ${v.name}`).toBe(false);
+        }
+        // every inversion still carries the essential tones of the basic voicing
+        expect(rh.map((n) => n.midi % 12).sort()).toEqual(inversions(parseChord(chordName))[0].rightHand.map((n) => n.midi % 12).sort());
+      }
+    }
+  });
+
   it('every generated voicing contains only chord tones', () => {
     for (const c of ['C', 'Am7', 'Dm7/G', 'Ebmaj9', 'G13', 'C#m7b5', 'F6', 'Bbadd9']) {
       const chord = parseChord(c);

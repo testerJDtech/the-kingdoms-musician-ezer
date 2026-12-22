@@ -1,5 +1,6 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react';
-import { AlertTriangle, CheckCircle2, Info, FlaskConical, X, Inbox, CloudOff, Cloud, CloudDownload, Loader2, RefreshCw, Ban, Clock3, CircleAlert } from 'lucide-react';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
+import { AlertTriangle, CheckCircle2, Info, FlaskConical, X, Inbox, CloudOff, Cloud, CloudDownload, Loader2, RefreshCw, Ban, Clock3, CircleAlert, MoreVertical } from 'lucide-react';
 import { useT } from '../../state/store';
 import type { MessageKey } from '../../i18n';
 
@@ -252,5 +253,83 @@ export function PageHeader({ eyebrow, title, subtitle, actions, children }: { ey
       </div>
       {children}
     </header>
+  );
+}
+
+/* ---------- Action menu (three-dot "more" menu, WAI-ARIA menu button pattern) ---------- */
+
+export interface MenuItem {
+  key: string;
+  label: ReactNode;
+  icon?: ReactNode;
+  onSelect?: () => void;
+  to?: string;
+  disabled?: boolean;
+  /** Small explanatory line (e.g. why an action is unavailable). */
+  hint?: string;
+  pressed?: boolean;
+}
+
+export function ActionMenu({ label, items }: { label: string; items: MenuItem[] }) {
+  const [open, setOpen] = useState(false);
+  const [pos, setPos] = useState<{ top?: number; bottom?: number; right: number }>({ right: 8 });
+  const btn = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
+  const menuId = useId();
+
+  const close = useCallback((refocus = false) => { setOpen(false); if (refocus) btn.current?.focus(); }, []);
+
+  useLayoutEffect(() => {
+    if (!open || !btn.current) return;
+    const r = btn.current.getBoundingClientRect();
+    const right = Math.max(8, window.innerWidth - r.right);
+    const flip = r.bottom + 220 > window.innerHeight && r.top > 220;
+    setPos(flip ? { bottom: window.innerHeight - r.top + 4, right } : { top: r.bottom + 4, right });
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    menu.current?.querySelector<HTMLElement>('[role="menuitem"]:not([aria-disabled="true"])')?.focus();
+    const outside = (e: MouseEvent) => { if (!menu.current?.contains(e.target as Node) && !btn.current?.contains(e.target as Node)) close(); };
+    const away = () => close();
+    document.addEventListener('mousedown', outside);
+    window.addEventListener('scroll', away, true);
+    window.addEventListener('resize', away);
+    return () => { document.removeEventListener('mousedown', outside); window.removeEventListener('scroll', away, true); window.removeEventListener('resize', away); };
+  }, [open, close]);
+
+  const onKey = (e: React.KeyboardEvent) => {
+    const els = Array.from(menu.current?.querySelectorAll<HTMLElement>('[role="menuitem"]:not([aria-disabled="true"])') ?? []);
+    const i = els.indexOf(document.activeElement as HTMLElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); els[(i + 1) % els.length]?.focus(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); els[(i - 1 + els.length) % els.length]?.focus(); }
+    else if (e.key === 'Home') { e.preventDefault(); els[0]?.focus(); }
+    else if (e.key === 'End') { e.preventDefault(); els[els.length - 1]?.focus(); }
+    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(true); }
+    else if (e.key === 'Tab') close();
+  };
+
+  return (
+    <>
+      <button ref={btn} type="button" className="btn btn-ghost btn-icon action-menu-trigger" aria-label={label} aria-haspopup="menu" aria-expanded={open} aria-controls={open ? menuId : undefined}
+        onClick={() => setOpen((o) => !o)}
+        onKeyDown={(e) => { if (e.key === 'ArrowDown' && !open) { e.preventDefault(); setOpen(true); } }}>
+        <MoreVertical aria-hidden />
+      </button>
+      {open && (
+        <div ref={menu} id={menuId} role="menu" aria-label={label} className="action-menu" style={pos} onKeyDown={onKey}>
+          {items.map((it) => {
+            const inner = <>{it.icon}<span className="action-menu-text"><span>{it.label}</span>{it.hint && <span className="xsmall muted">{it.hint}</span>}</span></>;
+            if (it.to && !it.disabled) {
+              return <Link key={it.key} to={it.to} role="menuitem" className="action-menu-item" onClick={() => close()}>{inner}</Link>;
+            }
+            return (
+              <button key={it.key} type="button" role="menuitem" className="action-menu-item" aria-disabled={it.disabled || undefined}
+                onClick={() => { if (it.disabled) return; it.onSelect?.(); close(true); }}>{inner}</button>
+            );
+          })}
+        </div>
+      )}
+    </>
   );
 }

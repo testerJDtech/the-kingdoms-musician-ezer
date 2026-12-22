@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Check, ChevronLeft, ChevronRight, BookOpenText, GraduationCap, ListMusic, Piano, Guitar } from 'lucide-react';
 import { useApp, type AppState } from '../state/store';
 import { LOCALES, type MessageKey, type UiLocale } from '../i18n';
 import { BIBLE_TRANSLATIONS } from '../content';
 import type { ExperienceLevel, InstrumentId } from '../content/types';
-import { BrandMark, Notice, Segmented } from '../components/ui';
+import { BrandMark, Notice } from '../components/ui';
 import { SAMPLE_PERSONAL_SETLISTS } from '../content/setlists';
 
 const STEPS = ['language', 'welcome', 'bible', 'instruments', 'levels', 'prefs', 'account', 'finish'] as const;
@@ -15,10 +15,14 @@ const LEVELS: ExperienceLevel[] = ['complete-beginner', 'beginner', 'intermediat
 export function OnboardingPage() {
   const { state, update, t } = useApp();
   const navigate = useNavigate();
+  const replay = useSearchParams()[0].get('replay') === '1';
   const [step, setStep] = useState(0);
-  const [pendingAccount, setPendingAccount] = useState<'create' | 'signin' | 'guest'>('guest');
+  const [pendingAccount, setPendingAccount] = useState<'create' | 'guest'>('guest');
+  const [acc, setAcc] = useState({ name: '', email: '', password: '' });
+  const [accError, setAccError] = useState<{ field: 'email' | 'password'; text: string } | null>(null);
+  // New users choose their instruments themselves: nothing is pre-selected (only a settings replay is pre-filled).
   const [draft, setDraft] = useState<Partial<AppState>>({
-    instruments: state.instruments, primary: state.primary, levels: state.levels, notation: state.notation,
+    instruments: replay ? state.instruments : [], primary: replay ? state.primary : undefined, levels: replay ? state.levels : {}, notation: state.notation,
     voicing: state.voicing, theme: state.theme, approach: state.approach, scriptureLang: state.scriptureLang, translation: state.translation,
   });
   const set = (p: Partial<AppState>) => setDraft((d) => ({ ...d, ...p }));
@@ -26,16 +30,22 @@ export function OnboardingPage() {
   const id = STEPS[step];
 
   const finish = (account: AppState['account']) => {
-    update({ ...draft, current: draft.primary, onboarded: true, account, roles: account ? ['musician'] : [], personalSetlists: account ? SAMPLE_PERSONAL_SETLISTS : [] });
+    const hasInstruments = instruments.length > 0 && !!draft.primary; // "Skip setup" may leave this empty
+    update({ ...draft, ...(hasInstruments ? {} : { instruments: state.instruments, primary: state.primary, levels: state.levels }), current: hasInstruments ? draft.primary : state.primary, onboarded: true, account, roles: account ? ['musician'] : [], personalSetlists: account ? SAMPLE_PERSONAL_SETLISTS : [] });
     navigate('/');
   };
   const toggleInstrument = (i: InstrumentId) => {
     const has = instruments.includes(i);
     const next = has ? instruments.filter((x) => x !== i) : [...instruments, i];
-    if (next.length === 0) return;
-    set({ instruments: next, primary: next.includes(draft.primary!) ? draft.primary : next[0], levels: { ...draft.levels, [i]: draft.levels?.[i] ?? 'beginner' } });
+    set({ instruments: next, primary: draft.primary && next.includes(draft.primary) ? draft.primary : next[0], levels: { ...draft.levels, [i]: draft.levels?.[i] ?? 'beginner' } });
   };
   const canNext = id !== 'instruments' || instruments.length > 0;
+  const submitAccount = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!/^\S+@\S+\.\S+$/.test(acc.email)) { setAccError({ field: 'email', text: t('signin.emailInvalid') }); return; }
+    if (acc.password.length < 8) { setAccError({ field: 'password', text: 'Use at least 8 characters for the password.' }); return; }
+    setAccError(null); setPendingAccount('create'); setStep(step + 1);
+  };
   const translations = BIBLE_TRANSLATIONS.filter((b) => b.languageCode === draft.scriptureLang);
 
   return (
@@ -112,6 +122,7 @@ export function OnboardingPage() {
             <div className="stack">
               <h1>{t('onboarding.instrumentsTitle')}</h1>
               <p className="muted">{t('onboarding.instrumentsHelp')}</p>
+              {instruments.length === 0 && <p className="small" role="status" style={{ color: 'var(--accent-text)' }}>{t('onboarding.instrumentsRequired')}</p>}
               <div className="stack-sm">
                 {INSTRUMENTS.map((i) => {
                   const on = instruments.includes(i);
@@ -152,14 +163,31 @@ export function OnboardingPage() {
           {id === 'prefs' && (
             <div className="stack">
               <h1>{t('onboarding.prefsTitle')}</h1>
-              <Segmented hideLabel={false} label={t('onboarding.notation')} value={draft.notation!} onChange={(v) => set({ notation: v })}
-                options={(['standard', 'jazz', 'nashville', 'both'] as const).map((v) => ({ value: v, label: t(`notation.${v}` as MessageKey) }))} />
-              <Segmented hideLabel={false} label={t('onboarding.voicing')} value={draft.voicing!} onChange={(v) => set({ voicing: v })}
-                options={[{ value: 'basic', label: t('voicing.basic') }, { value: 'advanced', label: t('voicing.advanced') }]} />
-              <Segmented hideLabel={false} label={t('onboarding.appearance')} value={draft.theme!} onChange={(v) => { set({ theme: v }); update({ theme: v }); }}
-                options={(['dark', 'light', 'system'] as const).map((v) => ({ value: v, label: t(`theme.${v}` as MessageKey) }))} />
-              <Segmented hideLabel={false} label={t('onboarding.approach')} value={draft.approach!} onChange={(v) => set({ approach: v })}
-                options={(['structured', 'reference', 'practical', 'mixed'] as const).map((v) => ({ value: v, label: t(`approach.${v}` as MessageKey) }))} />
+              <div className="field">
+                <label htmlFor="pref-notation">{t('onboarding.notation')}</label>
+                <select id="pref-notation" className="select" value={draft.notation} onChange={(e) => set({ notation: e.target.value as AppState['notation'] })}>
+                  {(['standard', 'jazz', 'nashville', 'both'] as const).map((v) => <option key={v} value={v}>{t(`notation.${v}` as MessageKey)}</option>)}
+                </select>
+              </div>
+              <div className="field">
+                <label htmlFor="pref-voicing">{t('onboarding.voicing')}</label>
+                <select id="pref-voicing" className="select" value={draft.voicing} onChange={(e) => set({ voicing: e.target.value as AppState['voicing'] })}>
+                  <option value="basic">{t('voicing.basic')}</option>
+                  <option value="advanced">{t('voicing.advanced')}</option>
+                </select>
+              </div>
+              <div className="field">
+                <label htmlFor="pref-theme">{t('onboarding.appearance')}</label>
+                <select id="pref-theme" className="select" value={draft.theme} onChange={(e) => { const v = e.target.value as AppState['theme']; set({ theme: v }); update({ theme: v }); }}>
+                  {(['dark', 'light', 'system'] as const).map((v) => <option key={v} value={v}>{t(`theme.${v}` as MessageKey)}</option>)}
+                </select>
+              </div>
+              <div className="field">
+                <label htmlFor="pref-approach">{t('onboarding.approach')}</label>
+                <select id="pref-approach" className="select" value={draft.approach} onChange={(e) => set({ approach: e.target.value as AppState['approach'] })}>
+                  {(['structured', 'reference', 'practical', 'mixed'] as const).map((v) => <option key={v} value={v}>{t(`approach.${v}` as MessageKey)}</option>)}
+                </select>
+              </div>
             </div>
           )}
 
@@ -167,12 +195,16 @@ export function OnboardingPage() {
             <div className="stack">
               <h1>{t('onboarding.accountTitle')}</h1>
               <p className="muted">{t('onboarding.accountBody')}</p>
-              <Notice tone="demo">{t('account.simulated')}</Notice>
-              <div className="stack-sm">
-                <button type="button" className="btn btn-primary btn-lg" onClick={() => { setStep(step + 1); setPendingAccount('create'); }}>{t('onboarding.createAccount')}</button>
-                <button type="button" className="btn btn-lg" onClick={() => { setStep(step + 1); setPendingAccount('signin'); }}>{t('onboarding.signIn')}</button>
-                <button type="button" className="btn btn-ghost btn-lg" onClick={() => { setStep(step + 1); setPendingAccount('guest'); }}>{t('onboarding.guest')}</button>
-              </div>
+              <Notice tone="demo">{t('account.simulated')} Do not enter a real password.</Notice>
+              <form className="stack" onSubmit={submitAccount} noValidate>
+                <div className="field"><label htmlFor="ob-name">{t('onboarding.accountName')}</label><input id="ob-name" className="input" autoComplete="off" value={acc.name} onChange={(e) => setAcc({ ...acc, name: e.target.value })} /></div>
+                <div className="field"><label htmlFor="ob-email">{t('account.email')}</label><input id="ob-email" className="input" type="email" autoComplete="off" value={acc.email} onChange={(e) => setAcc({ ...acc, email: e.target.value })} aria-invalid={accError?.field === 'email'} aria-describedby={accError?.field === 'email' ? 'ob-err' : undefined} /></div>
+                <div className="field"><label htmlFor="ob-pw">{t('account.password')}</label><input id="ob-pw" className="input" type="password" autoComplete="off" value={acc.password} onChange={(e) => setAcc({ ...acc, password: e.target.value })} aria-invalid={accError?.field === 'password'} aria-describedby={accError?.field === 'password' ? 'ob-err' : undefined} /></div>
+                <div aria-live="assertive">{accError && <p id="ob-err" className="feedback-no">{accError.text}</p>}</div>
+                <button type="submit" className="btn btn-primary btn-lg">{t('onboarding.createAccount')}</button>
+              </form>
+              <button type="button" className="btn btn-ghost btn-lg" onClick={() => { setPendingAccount('guest'); setStep(step + 1); }}>{t('onboarding.guest')}</button>
+              <p className="small" style={{ textAlign: 'center' }}>{t('onboarding.alreadyHave')} <Link to="/sign-in">{t('onboarding.signIn')}</Link></p>
             </div>
           )}
 
@@ -185,14 +217,14 @@ export function OnboardingPage() {
                 <li>✓ {t('onboarding.notation')}: {t(`notation.${draft.notation}` as MessageKey)}</li>
                 <li>✓ {pendingAccount === 'guest' ? t('roles.guest') : `${t('roles.musician')} (${t('common.simulated')})`}</li>
               </ul>
-              <button type="button" className="btn btn-primary btn-lg" onClick={() => finish(pendingAccount === 'guest' ? null : { name: 'Demo Musician', email: 'demo@example.invalid' })}>{t('onboarding.finish')}</button>
+              <button type="button" className="btn btn-primary btn-lg" onClick={() => finish(pendingAccount === 'guest' ? null : { name: acc.name.trim() || 'Musician', email: acc.email })}>{t('onboarding.finish')}</button>
             </div>
           )}
         </div>
 
         {id !== 'account' && id !== 'finish' && (
           <div className="spread">
-            <button type="button" className="btn btn-ghost" onClick={() => setStep(Math.max(0, step - 1))} disabled={step === 0}><ChevronLeft aria-hidden />{t('common.back')}</button>
+            <button type="button" className="btn btn-ghost" onClick={() => (step === 0 ? navigate(replay ? '/settings' : '/landing') : setStep(step - 1))}><ChevronLeft aria-hidden />{t('common.back')}</button>
             <button type="button" className="btn btn-primary" onClick={() => setStep(step + 1)} disabled={!canNext}>{t('common.continue')}<ChevronRight aria-hidden /></button>
           </div>
         )}
