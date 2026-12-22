@@ -1,8 +1,8 @@
 # Roadmap
 
-**Phase 1 — Architecture, wireframes, visual design, prototype** ✅ (this delivery, awaiting review)
+**Phase 1 — Architecture, wireframes, visual design, prototype** ✅ Complete. Visual direction (Variation C) and navigation approved 22 Dec 2026.
 
-**Phase 2 — Foundations for production** (proposed)
+**Phase 2 — Foundations for production** (planning: see [PHASE_2_PLAN.md](PHASE_2_PLAN.md); build not yet approved)
 Confirm design direction and launch languages · production data model and API · authentication and server-side roles · content editor for songs/arrangements (beat-anchor editor, validation, review) · permission records · rights clearance process for the songbook · route-level code splitting · automated accessibility tests in CI.
 
 **Phase 3 — Content & offline**

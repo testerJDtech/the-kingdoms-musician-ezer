@@ -2,7 +2,7 @@
 
 | # | Decision | Rationale | Alternatives |
 |---|---|---|---|
-| D1 | **Variation C (Refined Learning Studio)** for the app shell; Variation B rules in Performance mode. *Provisional pending review.* | Serves long reading (lessons, studies) and beginners while keeping music data crisp; B’s scale is right only on stage | A for everything (austere for learners); B for everything (too loud) |
+| D1 | **Variation C (Refined Learning Studio)** for the app shell; Variation B rules in Performance mode. **Approved by owner 22 Dec 2026.** | Serves long reading (lessons, studies) and beginners while keeping music data crisp; B’s scale is right only on stage | A for everything (austere for learners); B for everything (too loud) |
 | D2 | React + TypeScript + Vite; plain CSS custom properties, no CSS framework | Small, transparent token system that maps 1:1 to the design system; easy theming/variants | Tailwind; CSS-in-JS |
 | D3 | Framework-independent music engine (`src/music`) with unit tests | Musical correctness is the core risk; reusable in Phase 2 backend/tools | Third-party theory library (less control over spelling rules) |
 | D4 | Diatonic interval transposition (letter steps + semitones) | Correct spelling in the target key; qualities never change (Cmaj7+2 = Dmaj7, Dm7/G+2 = Em7/A, F♯m7♭5+1 = Gm7♭5) | Semitone-only with sharp/flat preference (misspells) |
@@ -14,7 +14,7 @@
 | D10 | Songbook entries metadata-only; four original demo songs | Rights not granted; avoid fabricating Kingdom song content | Transcribe a sample (not permitted) |
 | D11 | First-line search only when lyric permission allows display | First lines are lyrics | Always searchable |
 | D12 | Custom typed i18n; Spanish provisional + pseudo-locale | Compile-time key safety without a library; long-label testing | i18next |
-| D13 | Mobile bottom bar: Home, Songbook, Setlists, Academy, Foundations; Library in menu | Keeps all three pillars one tap away | 4 + More (hides Foundations); 6 tabs (cramped) |
+| D13 | Mobile bottom bar: Home, Songbook, Setlists, Academy, Foundations; Library in menu. **Approved by owner 22 Dec 2026.** | Keeps all three pillars one tap away | 4 + More (hides Foundations); 6 tabs (cramped) |
 | D14 | Slate used for dividers only; new Slate-strong for control borders | Slate is ~1.55:1 on Studio Black, fails non-text contrast | Accept failure |
 | D15 | Prototype state in localStorage; `?embed=1` frames never write | Realistic interaction; review iframes don’t pollute state | In-memory only |
 | D16 | Official setlist values and personal preferences stored separately | Spec: personal prefs never overwrite official ones | Single mutable record |

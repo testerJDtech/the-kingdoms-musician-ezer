@@ -39,7 +39,7 @@ Primary users are volunteer musicians of mixed ability who prepare on a phone an
 | A8 | Six-accidental key ties spelled F♯ major / E♭ minor | Decision | Editor review |
 | A9 | Worship leaders own official keys; musicians may practise in any key privately | From spec | — |
 | A10 | Bluetooth page turners send arrow/Page keys | Common, unverified per device | Device testing |
-| A11 | Variation C is acceptable as the app-shell direction | Provisional | Your review |
+| A11 | Variation C is acceptable as the app-shell direction | Confirmed by owner, 22 Dec 2026 | — |
 
 ## Risks
 

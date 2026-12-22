@@ -55,7 +55,7 @@ references/      Source songbook PDF (not served by the app)
 ```
 
 ## Documentation
-[Discovery: brief, personas, assumptions, risks](docs/DISCOVERY.md) · [Songbook source assessment](docs/SONGBOOK_SOURCE.md) · [Information architecture](docs/INFORMATION_ARCHITECTURE.md) · [Design system](docs/DESIGN_SYSTEM.md) · [Data model](docs/DATA_MODEL.md) · [Content guidelines](docs/CONTENT_GUIDELINES.md) · [Roles & permissions](docs/ROLES_AND_PERMISSIONS.md) · [Setlist architecture](docs/SETLIST_ARCHITECTURE.md) · [Internationalisation](docs/INTERNATIONALISATION.md) · [Offline strategy](docs/OFFLINE_STRATEGY.md) · [Audio architecture](docs/AUDIO_ARCHITECTURE.md) · [Design decisions](docs/DESIGN_DECISIONS.md) · [Roadmap](docs/ROADMAP.md) · [Screenshots](docs/screenshots/)
+[Discovery: brief, personas, assumptions, risks](docs/DISCOVERY.md) · [Songbook source assessment](docs/SONGBOOK_SOURCE.md) · [Information architecture](docs/INFORMATION_ARCHITECTURE.md) · [Design system](docs/DESIGN_SYSTEM.md) · [Data model](docs/DATA_MODEL.md) · [Content guidelines](docs/CONTENT_GUIDELINES.md) · [Roles & permissions](docs/ROLES_AND_PERMISSIONS.md) · [Setlist architecture](docs/SETLIST_ARCHITECTURE.md) · [Internationalisation](docs/INTERNATIONALISATION.md) · [Offline strategy](docs/OFFLINE_STRATEGY.md) · [Audio architecture](docs/AUDIO_ARCHITECTURE.md) · [Design decisions](docs/DESIGN_DECISIONS.md) · [Roadmap](docs/ROADMAP.md) · [Phase 2 plan](docs/PHASE_2_PLAN.md) · [Screenshots](docs/screenshots/)
 
 ## Verification (Phase 1)
 - `npm run verify`: typecheck, ESLint, **118 unit tests**, production build — all pass.
@@ -71,8 +71,6 @@ references/      Source songbook PDF (not served by the app)
 **Not included by design:** songbook transcription (entries are metadata only, original keys unverified), Kingdom song chord progressions, production auth/DB/API, licensed Bible text, payments, real-time collaboration, production audio, deployment.
 **Known gaps:** single JS bundle (~170 kB gzip); `/design-review` itself is not optimised below 360 px; Spanish is partial by intent; wake lock and pedal configuration deferred; relative-major Nashville convention not yet a preference.
 
-## Next steps (awaiting your review)
-1. Approve or change the visual direction (Variation C shell + B in performance) and navigation model.
-2. Confirm launch languages, Bible translations and the Nashville minor-key convention.
-3. Start rights clearance for the songbook; nominate musical editor(s) and the spiritual author.
-4. Then Phase 2 per [docs/ROADMAP.md](docs/ROADMAP.md).
+## Status and next steps
+- Phase 1 complete. Variation C and the navigation model were approved on 22 Dec 2026.
+- Phase 2 is in planning: [docs/PHASE_2_PLAN.md](docs/PHASE_2_PLAN.md). Building starts once the plan and its open decisions (§9) are approved.

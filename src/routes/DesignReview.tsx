@@ -128,7 +128,7 @@ function Overview() {
   return (
     <Section id="overview" title="Overview & decisions" intro="Phase 1 delivers product architecture, wireframes, the Musician’s Studio visual system and an interactive prototype. Nothing here is production infrastructure.">
       <div className="grid-3">
-        <div className="card stack-sm"><h3 className="h-sm">Selected direction</h3><p className="small"><b>Variation C — Refined Learning Studio</b> for the app shell, with Variation B’s rules (larger type, 52px targets, bold weights) applied to Performance mode. <Badge tone="warning">Provisional — awaiting your approval</Badge></p></div>
+        <div className="card stack-sm"><h3 className="h-sm">Selected direction</h3><p className="small"><b>Variation C — Refined Learning Studio</b> for the app shell, with Variation B’s rules (larger type, 52px targets, bold weights) applied to Performance mode. <Badge tone="success">Approved by owner · 22 Dec 2026</Badge></p></div>
         <div className="card stack-sm"><h3 className="h-sm">Content honesty</h3><p className="small">Demo songs are wholly original and labelled. Songbook entries are metadata only — no chords, keys or lyrics are invented. Spiritual content is placeholders only.</p></div>
         <div className="card stack-sm"><h3 className="h-sm">Simulated</h3><p className="small">Accounts, roles, downloads, offline, notifications, stems and scripture text. Each is labelled <SimulatedBadge /> where it appears.</p></div>
       </div>
@@ -246,7 +246,7 @@ function Variations() {
   const variants = [
     ['studio', 'A — Professional Studio', 'Restrained, technical, compact. Small radii, uppercase labels, denser cards. Strong for editors and experienced players; can feel austere for learners.'],
     ['performance', 'B — Modern Performance', 'Large type, 52px touch targets, heavy weights. Best on stage; too loud for long reading and lessons.'],
-    ['learning', 'C — Refined Learning Studio (selected)', 'Serif display headings, balanced density, calm hierarchy. Supports reading lessons and studies while keeping music data in the sans UI face.'],
+    ['learning', 'C — Refined Learning Studio (approved)', 'Serif display headings, balanced density, calm hierarchy. Supports reading lessons and studies while keeping music data in the sans UI face.'],
   ] as const;
   return (
     <Section id="variations" title="Visual variations A/B/C" intro="All three use the Musician’s Studio palette and the same components; they differ in typographic voice, density, radius and target size. Compared on the same screens with the same data.">
@@ -414,7 +414,7 @@ function MusicChecks() {
 
 function Navigation() {
   const bars: [string, string[], string][] = [
-    ['Selected: 5 tabs, Library in menu', ['Home', 'Songbook', 'Setlists', 'Academy', 'Foundations'], 'All three pillars reachable in one tap. Library and secondary tools in the top-bar menu.'],
+    ['Approved: 5 tabs, Library in menu', ['Home', 'Songbook', 'Setlists', 'Academy', 'Foundations'], 'All three pillars reachable in one tap. Library and secondary tools in the top-bar menu.'],
     ['Alternative 1: 4 tabs + More', ['Home', 'Songbook', 'Setlists', 'Academy', 'More'], 'Larger targets, but Spiritual Foundations is hidden — conflicts with the equal-pillar principle.'],
     ['Alternative 2: 6 tabs', ['Home', 'Songs', 'Sets', 'Learn', 'Faith', 'Library'], 'Everything visible, but labels must be shortened and targets drop below 64px on 360px screens.'],
   ];

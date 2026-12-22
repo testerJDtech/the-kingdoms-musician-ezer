@@ -26,7 +26,7 @@ Key ratios (computed live in `/design-review#palette`): Ivory/Studio Black 16.3:
 Set with `[data-variant]` on `<html>` (`?variant=` URL param for review):
 - **A Professional Studio** (`studio`): small radii, uppercase labels, density 0.85, sans headings.
 - **B Modern Performance** (`performance`): larger type, 52px targets, heavy headings.
-- **C Refined Learning Studio** (`learning`, **default, provisionally selected**): serif display headings, balanced density.
+- **C Refined Learning Studio** (`learning`, **default, approved 22 Dec 2026**): serif display headings, balanced density.
 
 ## Components (src/components)
 UI: BrandMark, Wordmark, Badge (tones), StatusBadge, DemoBadge, SimulatedBadge, OfflineBadge (9 states), Notice, EmptyState, LoadingRows, ProgressBar, Segmented, Tabs/TabPanel (WAI-ARIA), Dialog/drawer (focus trap), PageHeader.
