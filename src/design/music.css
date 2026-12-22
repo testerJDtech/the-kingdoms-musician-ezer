@@ -1,0 +1,111 @@
+/* ================= Chord-over-lyrics sheet =================
+ * Each lyric segment is an inline-flex column (chord row above text row).
+ * Segments wrap as whole units, so chords stay above their syllables at any
+ * width or font size. Mid-word segments draw a thin extender when a long
+ * chord forces a gap inside a word.
+ */
+.sheet { --chord-size: calc(1.02rem * var(--chord-scale)); --lyric-size: calc(1.06rem * var(--lyric-scale)); font-size: var(--lyric-size); }
+.sheet-section { margin-bottom: calc(var(--space-6) * var(--lyric-scale)); break-inside: avoid; }
+.sheet-section-head { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; margin-bottom: var(--space-2); }
+.section-label {
+  font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  color: var(--text-muted); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); padding: 1px 8px;
+}
+.section-label[data-type='chorus'], .section-label[data-type='refrain'] { color: var(--accent-text); border-color: color-mix(in srgb, var(--accent) 60%, transparent); }
+.section-label[data-type='leader'] { color: var(--info); border-color: color-mix(in srgb, var(--info) 60%, transparent); }
+.section-label[data-type='response'] { color: var(--success); border-color: color-mix(in srgb, var(--success) 60%, transparent); }
+.section-cue { font-size: var(--text-xs); font-style: italic; color: var(--text-muted); }
+.key-change { font-size: var(--text-xs); font-weight: 700; color: var(--info); display: inline-flex; gap: 4px; align-items: center; }
+.key-change svg { width: 14px; height: 14px; }
+
+.sheet-line { display: flex; flex-wrap: wrap; align-items: flex-end; row-gap: calc(0.35em * var(--lyric-scale)); margin-bottom: calc(0.55em * var(--lyric-scale)); }
+.seg-unit { display: inline-flex; flex-direction: column; align-items: stretch; min-width: 0; }
+.seg-chords { display: flex; gap: 0.6em; min-height: calc(var(--chord-size) * 1.35); align-items: flex-end; padding-right: 0.45em; }
+.seg-text { display: flex; align-items: baseline; white-space: pre; line-height: 1.35; }
+.seg-text .extender { flex: 1 1 auto; min-width: 0; align-self: center; height: 1px; margin: 0 0.1em; background: transparent; }
+.seg-unit[data-midword='true'] .seg-text .extender { background: color-mix(in srgb, var(--text-muted) 55%, transparent); }
+.seg-unit[data-midword='true'] .seg-chords { padding-right: 0.3em; }
+
+.chord-btn {
+  font-family: var(--font-chord); font-size: var(--chord-size); font-weight: 700; color: var(--chord);
+  background: none; border: 0; padding: 0; margin: 0; cursor: pointer; line-height: 1.2; white-space: nowrap;
+  font-feature-settings: 'tnum', 'case'; border-radius: 4px; display: inline-flex; flex-direction: column; align-items: flex-start;
+}
+.chord-btn:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.chord-btn .nns { color: var(--nashville); font-weight: 700; font-size: 0.85em; }
+.chord-btn sup { font-size: 0.72em; }
+
+.sheet-bars { display: flex; flex-wrap: wrap; gap: 0; margin-bottom: 0.4em; font-size: var(--chord-size); }
+.bar { display: flex; align-items: center; min-width: 7.5em; padding: 0.35em 0.6em; border-left: 2px solid var(--border-strong); gap: 0.8em; }
+.bar:last-child { border-right: 2px solid var(--border-strong); }
+.bar .beat-dot { color: var(--text-muted); font-weight: 700; }
+.sheet-instrumental { display: flex; gap: var(--space-2); align-items: center; }
+
+@media print { .sheet { color: #000; } }
+
+/* ================= Instrument diagrams ================= */
+.diagram { color: var(--text); }
+.diagram text { font-family: var(--font-ui); }
+.kb-white { fill: var(--key-white); stroke: var(--key-outline); stroke-width: 1; }
+.kb-black { fill: var(--key-black); stroke: var(--key-outline); stroke-width: 1; }
+.kb-key { cursor: pointer; }
+.kb-key:focus-visible { outline: none; }
+.kb-key:focus-visible .kb-white, .kb-key:focus-visible .kb-black { stroke: var(--focus); stroke-width: 3; }
+.kb-key[data-selected='true'] .kb-white { fill: color-mix(in srgb, var(--accent) 40%, var(--key-white)); }
+.kb-key[data-selected='true'] .kb-black { fill: color-mix(in srgb, var(--accent) 70%, var(--key-black)); }
+.kb-marker { stroke-width: 2; }
+.kb-marker.root { fill: var(--muted-gold); stroke: var(--studio-black); }
+.kb-marker.tone { fill: var(--ivory); stroke: var(--studio-black); }
+.kb-marker.bass { fill: var(--muted-blue); stroke: var(--studio-black); }
+.kb-label { font-size: 10px; font-weight: 700; fill: var(--studio-black); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.kb-name { font-size: 9px; font-weight: 600; text-anchor: middle; pointer-events: none; }
+
+.fb-string { stroke: var(--text-muted); }
+.fb-fret { stroke: var(--border-strong); }
+.fb-nut { stroke: var(--text); stroke-width: 5; }
+.fb-dot { fill: var(--text); }
+.fb-dot.root { fill: var(--muted-gold); }
+.fb-dot-text { fill: var(--studio-black); font-size: 10px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+.fb-open { fill: none; stroke: var(--text); stroke-width: 1.8; }
+.fb-mute { stroke: var(--text-muted); stroke-width: 1.8; }
+.fb-label { fill: var(--text-muted); font-size: 10px; text-anchor: middle; }
+.fb-inlay { fill: var(--surface-2); }
+
+.legend { display: flex; gap: var(--space-4); flex-wrap: wrap; font-size: var(--text-xs); color: var(--text-muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; font-style: normal; font-size: 9px; font-weight: 800; color: var(--studio-black); border: 1.5px solid var(--studio-black); }
+.legend i.root { background: var(--muted-gold); }
+.legend i.chordtone { background: var(--ivory); }
+.legend i.bass { background: var(--muted-blue); border-radius: 3px; }
+
+/* ================= Chord explorer ================= */
+.chord-title { font-size: var(--text-3xl); font-weight: 750; color: var(--chord); line-height: 1; }
+.tone-list { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+.tone {
+  display: flex; flex-direction: column; align-items: center; min-width: 48px; padding: var(--space-2);
+  border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--surface-2);
+}
+.tone b { font-size: var(--text-lg); }
+.tone small { color: var(--text-muted); font-weight: 600; }
+.tone[data-omitted='true'] { opacity: 0.55; border-style: dashed; }
+
+/* ================= Performance mode ================= */
+.perf { min-height: 100dvh; display: flex; flex-direction: column; background: var(--bg); color: var(--text); }
+.perf-top {
+  position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: var(--space-2);
+  padding: var(--space-2) var(--space-3); background: var(--surface); border-bottom: 1px solid var(--border);
+}
+.perf-title { font-weight: 700; font-size: var(--text-lg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.perf-body { flex: 1; padding: var(--space-5) var(--space-5) 120px; max-width: 1400px; width: 100%; margin: 0 auto; }
+.perf-body .sheet { --chord-size: calc(1.15rem * var(--chord-scale)); --lyric-size: calc(1.15rem * var(--lyric-scale)); }
+@media (orientation: landscape) and (min-width: 900px) {
+  .perf-body .sheet-columns { column-count: 2; column-gap: var(--space-12); }
+}
+.perf-bottom {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--space-2);
+  padding: var(--space-2) var(--space-3) calc(var(--space-2) + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--border);
+}
+.perf-sections { display: flex; gap: var(--space-2); overflow-x: auto; justify-content: center; scrollbar-width: thin; }
+.perf-bottom .btn { min-height: 52px; }
+.perf-controls { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+input[type='range'] { width: 100%; accent-color: var(--accent); min-height: 32px; }
