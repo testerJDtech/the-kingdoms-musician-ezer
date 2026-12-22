@@ -1,0 +1,10 @@
+{
+  "name": "The Kingdom's Musician Ezer (Prototype)",
+  "short_name": "Ezer",
+  "description": "Phase 1 prototype. Manifest only — no service worker or offline caching is implemented yet.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#111318",
+  "theme_color": "#111318",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

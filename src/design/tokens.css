@@ -1,0 +1,177 @@
+/*
+ * Design tokens — Musician's Studio.
+ * Primitive palette → semantic tokens per theme → variation overrides.
+ * Contrast ratios are verified live in /design-review (Colour & contrast).
+ */
+
+:root {
+  /* Primitive palette (from the confirmed provisional palette + validated extensions) */
+  --studio-black: #111318;
+  --graphite: #1C2028;
+  --graphite-2: #252A34;
+  --slate: #303744;
+  --slate-strong: #5E6879;   /* control borders: ≥3:1 against Studio Black */
+  --steel: #A3ABB8;          /* muted text on dark: 7:1 */
+  --muted-gold: #D3A66B;
+  --gold-deep: #7A5319;      /* gold for text on light surfaces: 6.2:1 */
+  --ivory: #F3F0E9;
+  --soft-white: #F9FAFB;
+  --paper: #F6F4EF;
+  --studio-green: #65AA91;
+  --green-deep: #2A6F57;
+  --muted-blue: #829BC4;
+  --blue-deep: #3D5F99;
+  --signal-red: #E07A6B;
+  --red-deep: #B3402F;
+
+  /* Typography */
+  --font-ui: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-reading: 'Source Serif 4 Variable', 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --font-chord: 'Inter Variable', 'Inter', system-ui, sans-serif;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.25rem;
+
+  /* Spacing (4px base) */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px;
+  --space-6: 24px; --space-8: 32px; --space-10: 40px; --space-12: 48px; --space-16: 64px;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+  --border-width: 1px;
+
+  --touch: 44px;            /* minimum touch target */
+  --sidebar-width: 248px;
+  --rail-width: 76px;
+  --content-max: 1180px;
+  --reading-max: 68ch;
+
+  --motion-fast: 120ms;
+  --motion-base: 200ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Chord sheet */
+  --chord-scale: 1;
+  --lyric-scale: 1;
+}
+
+/* ---------- Dark theme (provisional default) ---------- */
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: var(--studio-black);
+  --surface: var(--graphite);
+  --surface-2: var(--graphite-2);
+  --surface-sunken: #0C0E12;
+  --border: var(--slate);
+  --border-strong: var(--slate-strong);
+  --text: var(--ivory);
+  --text-muted: var(--steel);
+  --text-inverse: var(--studio-black);
+  --accent: var(--muted-gold);
+  --accent-text: var(--muted-gold);
+  --accent-contrast: var(--studio-black);
+  --accent-soft: rgba(211, 166, 107, 0.14);
+  --chord: var(--muted-gold);
+  --nashville: var(--muted-blue);
+  --success: var(--studio-green);
+  --success-soft: rgba(101, 170, 145, 0.14);
+  --info: var(--muted-blue);
+  --info-soft: rgba(130, 155, 196, 0.14);
+  --danger: var(--signal-red);
+  --danger-soft: rgba(224, 122, 107, 0.14);
+  --focus: #F5C98C;
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-2: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --overlay: rgba(5, 6, 8, 0.72);
+  --key-white: #E9E6DF;
+  --key-black: #1A1D23;
+  --key-outline: #6A7384;
+}
+
+/* ---------- Light theme ---------- */
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: var(--paper);
+  --surface: #FFFFFF;
+  --surface-2: #EFECE5;
+  --surface-sunken: #E9E6DE;
+  --border: #DCD7CC;
+  --border-strong: #7D8594;
+  --text: var(--studio-black);
+  --text-muted: #545C6B;
+  --text-inverse: var(--ivory);
+  --accent: var(--muted-gold);
+  --accent-text: var(--gold-deep);
+  --accent-contrast: var(--studio-black);
+  --accent-soft: rgba(211, 166, 107, 0.2);
+  --chord: var(--gold-deep);
+  --nashville: var(--blue-deep);
+  --success: var(--green-deep);
+  --success-soft: rgba(42, 111, 87, 0.12);
+  --info: var(--blue-deep);
+  --info-soft: rgba(61, 95, 153, 0.1);
+  --danger: var(--red-deep);
+  --danger-soft: rgba(179, 64, 47, 0.1);
+  --focus: #9A6A1E;
+  --shadow-1: 0 1px 2px rgba(17, 19, 24, 0.08);
+  --shadow-2: 0 8px 24px rgba(17, 19, 24, 0.12);
+  --overlay: rgba(17, 19, 24, 0.45);
+  --key-white: #FFFFFF;
+  --key-black: #1C2028;
+  --key-outline: #7D8594;
+}
+
+/* ---------- Performance appearances ---------- */
+[data-perf='high-contrast'] {
+  color-scheme: dark;
+  --bg: #000000;
+  --surface: #0B0B0B;
+  --surface-2: #161616;
+  --border: #3A3A3A;
+  --border-strong: #8A8A8A;
+  --text: #FFFFFF;
+  --text-muted: #D0D0D0;
+  --chord: #FFD479;
+  --nashville: #9EC3FF;
+  --accent: #FFD479;
+  --accent-text: #FFD479;
+}
+
+/* ---------- Visual variations within Musician's Studio ---------- */
+/* A — Professional Studio: restrained, structured, technical */
+[data-variant='studio'] {
+  --radius-sm: 3px; --radius-md: 5px; --radius-lg: 7px;
+  --accent-soft: rgba(130, 155, 196, 0.12);
+  --variant-label-transform: uppercase;
+  --variant-label-spacing: 0.08em;
+  --variant-heading-weight: 600;
+  --variant-density: 0.85;
+  --font-heading: var(--font-ui);
+}
+/* B — Modern Performance: stage readability, rapid navigation */
+[data-variant='performance'] {
+  --text-md: 1.125rem; --text-lg: 1.3rem; --text-xl: 1.6rem; --text-2xl: 2rem;
+  --touch: 52px;
+  --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px;
+  --variant-label-transform: none;
+  --variant-label-spacing: 0;
+  --variant-heading-weight: 750;
+  --variant-density: 1.15;
+  --font-heading: var(--font-ui);
+}
+/* C — Refined Learning Studio (provisionally selected) */
+[data-variant='learning'] {
+  --variant-label-transform: none;
+  --variant-label-spacing: 0.01em;
+  --variant-heading-weight: 600;
+  --variant-density: 1;
+  --font-heading: var(--font-reading);
+}
