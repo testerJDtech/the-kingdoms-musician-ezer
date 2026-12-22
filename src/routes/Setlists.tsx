@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowDown, ArrowUp, CalendarDays, Download, History, Lock, MonitorPlay, Plus, Trash2, UserRound, ChevronRight, RefreshCw, Pencil } from 'lucide-react';
 import { useApp, useSimulatedDownload } from '../state/store';
-import { OFFICIAL_SETLISTS, getSong, type OfficialSetlist, type PersonalSetlist, type SetlistItem } from '../content';
+import { OFFICIAL_SETLISTS, getSong, resolveKeyTokens, type OfficialSetlist, type PersonalSetlist, type SetlistItem } from '../content';
 import { formatDate, formatDateTime, type MessageKey } from '../i18n';
 import { formatKey, parseKey } from '../music';
 import { Badge, Dialog, EmptyState, Notice, OfflineBadge, PageHeader, StatusBadge, Tabs, TabPanel } from '../components/ui';
@@ -85,7 +85,7 @@ export function SetlistsPage() {
   );
 }
 
-function ItemRow({ item, index, href, children, official }: { item: SetlistItem; index: number; href: string; children?: React.ReactNode; official?: boolean }) {
+function ItemRow({ item, index, href, children, official, nextKey }: { item: SetlistItem; index: number; href: string; children?: React.ReactNode; official?: boolean; nextKey?: string }) {
   const { t } = useApp();
   const song = getSong(item.songId);
   const arr = song?.arrangements.find((a) => a.id === item.arrangementId);
@@ -99,7 +99,7 @@ function ItemRow({ item, index, href, children, official }: { item: SetlistItem;
           {item.tempo && <span>· {item.tempo} BPM</span>}
         </div>
         {item.instructions && <p className="small"><b>{t('setlists.instructions')}:</b> {item.instructions}</p>}
-        {item.transition && <p className="small"><b>{t('setlists.transition')}:</b> {item.transition}</p>}
+        {item.transition && <p className="small"><b>{t('setlists.transition')}:</b> {resolveKeyTokens(item.transition, { key: item.key ? parseKey(item.key) ?? undefined : undefined, nextKey: nextKey ? parseKey(nextKey) ?? undefined : undefined })}</p>}
         {children}
       </div>
       <span className="key-chip key-chip-lg" aria-label={`${official ? t('song.officialKey') : t('song.performanceKey')} ${item.key ?? 'not set'}`}>{keyLabel(item.key)}</span>
@@ -151,7 +151,7 @@ export function OfficialSetlistPage() {
         {setlist.items.map((item, i) => {
           const noteKey = `${setlist.id}:${i}`;
           return (
-            <ItemRow key={i} item={item} index={i} official href={`/songbook/${item.songId}?setlist=${setlist.id}&item=${i}`}>
+            <ItemRow key={i} item={item} index={i} official nextKey={setlist.items[i + 1]?.key} href={`/songbook/${item.songId}?setlist=${setlist.id}&item=${i}`}>
               {state.setlistNotes[noteKey] && <p className="small personal-note"><b>{t('setlists.myNotes')}:</b> {state.setlistNotes[noteKey]}</p>}
               <div><button type="button" className="btn btn-sm btn-ghost" onClick={() => setNotesFor(noteKey)}><Pencil aria-hidden />{t('setlists.myNotes')}</button></div>
             </ItemRow>

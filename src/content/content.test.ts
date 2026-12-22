@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { chordToString, formatKey, guitarShapes, keyBySemitones, parseKey, toNashville } from '../music';
 import { DEMO_SONGS } from './demoSongs';
 import { CATEGORY_RANGES, SONGBOOK_SONGS, categoryForNumber } from './songbook';
-import { OFFICIAL_SETLISTS } from './setlists';
+import { OFFICIAL_SETLISTS, resolveKeyTokens } from './setlists';
 import { attachChords, buildSheet, parseChordLine, parseLyricLine } from './sheet';
 import { ALL_SONGS } from './index';
 
@@ -126,5 +126,22 @@ describe('songbook metadata', () => {
       expect(song, it.songId).toBeDefined();
       if (it.arrangementId) expect(song!.arrangements.some((a) => a.id === it.arrangementId)).toBe(true);
     }
+  });
+});
+
+describe('transition key tokens', () => {
+  const text = 'Hold the final {key}; piano moves to {nextKey} for the hymn.';
+  it('follows the key in use for this song and the next', () => {
+    const A = parseKey('A')!; const F = parseKey('F')!;
+    expect(resolveKeyTokens(text, { key: A, nextKey: F })).toBe('Hold the final A; piano moves to F for the hymn.');
+    expect(resolveKeyTokens(text, { key: parseKey('Bb')!, nextKey: F })).toBe('Hold the final B♭; piano moves to F for the hymn.');
+  });
+  it('reads generically when a key is unknown', () => {
+    expect(resolveKeyTokens(text, {})).toBe('Hold the final the key; piano moves to the next key for the hymn.');
+  });
+  it('the demo setlist transition uses tokens, not hard-coded keys', () => {
+    const t = OFFICIAL_SETLISTS[0].items[0].transition!;
+    expect(t).toContain('{key}');
+    expect(t).toContain('{nextKey}');
   });
 });

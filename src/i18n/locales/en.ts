@@ -106,7 +106,7 @@ const en = {
   performance: {
     title: 'Performance', exit: 'Exit', chordSize: 'Chord size', lyricSize: 'Lyric size', autoscroll: 'Auto-scroll', speed: 'Speed',
     contrast: 'High contrast', position: 'Song {a} of {b}', sections: 'Sections', nextSong: 'Next song', prevSong: 'Previous song',
-    controls: 'Controls', hideControls: 'Hide controls', wakeLock: 'Keep screen awake (future)', pedal: 'Foot pedal (future)',
+    controls: 'Controls', transitionAdjusted: 'Adjusted to the key you are playing in.', hideControls: 'Hide controls', wakeLock: 'Keep screen awake (future)', pedal: 'Foot pedal (future)',
   },
   academy: {
     title: 'Music Academy', subtitle: 'Structured courses, a free reference library and practical exercises.',

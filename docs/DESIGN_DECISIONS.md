@@ -19,3 +19,4 @@
 | D15 | Prototype state in localStorage; `?embed=1` frames never write | Realistic interaction; review iframes don’t pollute state | In-memory only |
 | D16 | Official setlist values and personal preferences stored separately | Spec: personal prefs never overwrite official ones | Single mutable record |
 | D17 | Songbook default layout: list (table and by-section available) | Best on phones; table for desktop editors | Grid cards |
+| D18 | Setlist transition text uses key tokens (`{key}`, `{nextKey}`) resolved at render time | Performance-mode key changes must be reflected in transition notes (owner review note, 22 Dec 2026); the next song's key is not changed by transposing this one | Hard-coded key names in free text (go stale) |

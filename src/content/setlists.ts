@@ -1,3 +1,5 @@
+import { type Key, formatKey } from '../music';
+
 /**
  * Demonstration setlists. Official setlists are versioned and owned by worship
  * leaders; personal setlists live in prototype state (localStorage).
@@ -11,7 +13,19 @@ export interface SetlistItem {
   key?: string;
   tempo?: number;
   instructions?: string;
+  /**
+   * Free text. Key references are tokens so they follow the key actually being
+   * played: `{key}` = this song's current key, `{nextKey}` = the next song's key.
+   */
   transition?: string;
+}
+
+/** Replaces `{key}` / `{nextKey}` with the keys in use (unknown keys read generically). */
+export function resolveKeyTokens(text: string, keys: { key?: Key; nextKey?: Key }): string {
+  const name = (k: Key | undefined, fallback: string) => (k ? formatKey(k, 'unicode') : fallback);
+  return text
+    .replace(/\{key\}/g, name(keys.key, 'the key'))
+    .replace(/\{nextKey\}/g, name(keys.nextKey, 'the next key'));
 }
 
 export interface SetlistVersionNote {
@@ -53,7 +67,7 @@ export const OFFICIAL_SETLISTS: OfficialSetlist[] = [
       {
         songId: 'demo-morning-light', arrangementId: 'ml-acoustic', key: 'A', tempo: 76,
         instructions: 'Start with acoustic guitar alone for the intro. Full band from chorus 1.',
-        transition: 'Hold the final A; piano moves to F for the hymn.',
+        transition: 'Hold the final {key}; piano moves to {nextKey} for the hymn.',
       },
       {
         songId: 'demo-quiet-hour', arrangementId: 'qh-hymn', key: 'F', tempo: 92,

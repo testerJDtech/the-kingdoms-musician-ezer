@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Settings2, X, WifiOff, RefreshCw } from 'lucide-react';
 import { useApp, type PerfTheme } from '../state/store';
-import { OFFICIAL_SETLISTS, getSong, type SetlistItem } from '../content';
+import { OFFICIAL_SETLISTS, getSong, resolveKeyTokens, type SetlistItem } from '../content';
 import { buildSheet } from '../content/sheet';
 import { formatKey, parseKey, type Key } from '../music';
 import { ChordSheet } from '../components/music/ChordSheet';
@@ -46,6 +46,15 @@ export function PerformancePage() {
     return k ? { index, key: k } : null;
   });
   const key = keyOverride && keyOverride.index === index ? keyOverride.key : baseKey;
+  // Key in use for any item (a changed key is kept per item while it is the one being adjusted).
+  const keyOfItem = (i: number): Key | undefined => {
+    if (keyOverride && keyOverride.index === i) return keyOverride.key;
+    const it = items[i]; if (!it) return undefined;
+    const a = getSong(it.songId)?.arrangements.find((x) => x.id === it.arrangementId);
+    return it.key ? parseKey(it.key) ?? undefined : a ? parseKey(a.referenceKey) ?? undefined : undefined;
+  };
+  const transition = item?.transition ? resolveKeyTokens(item.transition, { key, nextKey: keyOfItem(index + 1) }) : '';
+  const transitionAdjusted = !!item?.transition && !!key && !!baseKey && formatKey(key) !== formatKey(baseKey);
   const [controlsOpen, setControlsOpen] = useState(false);
   const [view, setView] = useState<'lyrics' | 'chords'>('lyrics');
   const sectionEls = useRef(new Map<string, HTMLElement>());
@@ -124,7 +133,7 @@ export function PerformancePage() {
             {item.instructions && <p><b>{t('setlists.instructions')}:</b> {item.instructions}</p>}
           </div>
         )}
-        {item.transition && <p className="perf-transition"><b>{t('setlists.transition')}:</b> {item.transition}</p>}
+        {transition && <p className="perf-transition"><b>{t('setlists.transition')}:</b> {transition}{transitionAdjusted && <span className="xsmall muted" style={{ display: 'block', marginTop: 4 }}>{t('performance.transitionAdjusted')}</span>}</p>}
       </main>
 
       <nav className="perf-bottom" aria-label={t('performance.sections')}>
