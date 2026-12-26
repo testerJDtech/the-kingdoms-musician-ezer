@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { Star, ListPlus, Download, MonitorPlay, FileMusic, GraduationCap, ChevronRight, KeyRound, Volume2, Save, Info } from 'lucide-react';
+import { Star, ListPlus, Download, FileDown, MonitorPlay, FileMusic, GraduationCap, ChevronRight, KeyRound, Volume2, Save, Info } from 'lucide-react';
 import { useApp, useSimulatedDownload, type NotationPref } from '../state/store';
-import { CATEGORY_RANGES, LESSONS, OFFICIAL_SETLISTS, SOURCE_PUBLICATION, getSong, type Arrangement, type Song } from '../content';
+import { CATEGORY_RANGES, LESSONS, canExportSheet, OFFICIAL_SETLISTS, SOURCE_PUBLICATION, getSong, type Arrangement, type Song } from '../content';
 import { buildSheet, distinctChords } from '../content/sheet';
 import {
   type Chord, type Key, basicVoicing, capoShapeChord, capoSuggestions, formatChord, formatKey, guitarShapes, keysEqual, parseKey,
 } from '../music';
 import { ChordSheet } from '../components/music/ChordSheet';
+import { PrintSheet } from '../components/music/PrintSheet';
 import { ChordExplorer } from '../components/music/ChordExplorer';
 import { KeyControl } from '../components/music/KeyControl';
 import { GuitarDiagram } from '../components/music/Diagrams';
@@ -66,6 +67,17 @@ function SongView({ song }: { song: Song }) {
   const dl = state.downloads[`song:${song.id}`];
   const offlineAllowed = song.permissions.offline === 'granted' || song.permissions.offline === 'owned';
 
+  const exportAllowed = canExportSheet(song);
+  const exportPdf = () => {
+    if (!sheet) return;
+    // Browsers name the saved PDF after the document title.
+    const prev = document.title;
+    const restore = () => { document.title = prev; window.removeEventListener('afterprint', restore); };
+    document.title = `${song.displayNumber} ${song.title} (${state.notation === 'nashville' ? 'Nashville' : formatKey(sheet.key)})`;
+    window.addEventListener('afterprint', restore);
+    window.print();
+  };
+
   const changeArrangement = (a: Arrangement) => {
     setArrId(a.id);
     // Arrangement and key are independent: keep the chosen sounding key if one was set.
@@ -111,6 +123,7 @@ function SongView({ song }: { song: Song }) {
           </button>
           <button type="button" className="btn btn-icon" aria-label={t('song.addToSetlist')} title={t('song.addToSetlist')} onClick={() => setAddOpen(true)} disabled={!arrangement}><ListPlus aria-hidden /></button>
           <button type="button" className="btn btn-icon" aria-label={t('common.download')} title={offlineAllowed ? t('common.download') : t('offline.restrictedWhy')} disabled={!offlineAllowed || dl?.state === 'downloading'} onClick={() => download(`song:${song.id}`)}><Download aria-hidden /></button>
+          <button type="button" className="btn btn-icon" aria-label={t('song.exportPdf')} title={exportAllowed ? `${t('song.exportPdf')} — ${t('song.exportHint')}` : t('song.exportPdfWhy')} disabled={!exportAllowed || !sheet} onClick={exportPdf}><FileDown aria-hidden /></button>
           {arrangement && <Link className="btn btn-primary" to={performHref}><MonitorPlay aria-hidden />{t('song.performance')}</Link>}
         </div>
       </header>
@@ -205,6 +218,8 @@ function SongView({ song }: { song: Song }) {
             {sheet.languageFallback && lang !== 'en' && <Notice tone="info">{t('song.languageFallback')}</Notice>}
 
             <InstrumentStrip chords={chords} instrument={instrument} songKey={key} display={display} onChord={(c) => setExplore({ chord: c, key })} onPlay={playChords} />
+
+            {exportAllowed && <PrintSheet sheet={sheet} notation={state.notation} display={display} capo={capo} />}
 
             <ChordSheet sheet={sheet} notation={state.notation} view={view} display={display} onChord={(chord, k) => setExplore({ chord, key: k })} />
 

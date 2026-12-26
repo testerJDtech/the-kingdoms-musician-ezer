@@ -19,3 +19,4 @@
 | D15 | Prototype state in localStorage; `?embed=1` frames never write | Realistic interaction; review iframes don’t pollute state | In-memory only |
 | D16 | Official setlist values and personal preferences stored separately | Spec: personal prefs never overwrite official ones | Single mutable record |
 | D17 | Songbook default layout: list (table and by-section available) | Best on phones; table for desktop editors | Grid cards |
+| D18 | Song PDF export = print-only sheet + browser “Save as PDF”; follows the notation preference (chords, jazz, Nashville, both); gated on lyrics **and** arrangements permission (not offline) | No new dependency; Unicode accidentals and Spanish text render correctly; reuses beat-anchored ChordSheet so alignment matches the screen; songbook records (permissions `unknown`) can never export | jsPDF / hand-built PDF (font and Unicode limits, new dependency) |

@@ -1,0 +1,23 @@
+/* Print / PDF export of a song sheet. The on-screen app is hidden; only .print-root prints. */
+.print-root { display: none; }
+
+@media print {
+  @page { margin: 14mm; }
+  body > #root { display: none !important; }
+  body { background: #fff !important; }
+  .print-root {
+    display: block;
+    /* Force a light, high-contrast palette regardless of the active theme. */
+    --text: #000; --text-muted: #333; --bg: #fff; --border-strong: #555; --chord: #000; --nashville: #000; --info: #000;
+    --lyric-scale: 1; --chord-scale: 1;
+    background: #fff; color: #000; font-family: var(--font-reading);
+  }
+  .print-head h1 { font-size: 20pt; margin: 0 0 4pt; }
+  .print-head p { font-size: 10pt; margin: 0 0 4pt; color: #333; }
+  .print-demo { font-style: italic; }
+  .print-root .sheet { font-size: 11.5pt; }
+  .print-root .chord-btn { color: #000; cursor: default; }
+  .print-root .chord-btn .nns, .print-root .nns { color: #000 !important; }
+  .print-root .section-label { color: #000; border-color: #000; }
+  .print-foot { margin-top: 16pt; font-size: 8pt; color: #333; border-top: 1px solid #999; padding-top: 4pt; }
+}

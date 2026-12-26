@@ -5,6 +5,7 @@ import { CATEGORY_RANGES, SONGBOOK_SONGS, categoryForNumber } from './songbook';
 import { OFFICIAL_SETLISTS } from './setlists';
 import { attachChords, buildSheet, parseChordLine, parseLyricLine } from './sheet';
 import { ALL_SONGS } from './index';
+import { canExportSheet, isPermitted } from './permissions';
 
 describe('lyric anchors and chord attachment', () => {
   it('parses beat anchors without altering lyric text', () => {
@@ -126,5 +127,34 @@ describe('songbook metadata', () => {
       expect(song, it.songId).toBeDefined();
       if (it.arrangementId) expect(song!.arrangements.some((a) => a.id === it.arrangementId)).toBe(true);
     }
+  });
+});
+
+describe('PDF export permission', () => {
+  it('only granted, owned or public-domain count as permitted; unknown never does', () => {
+    expect(['granted', 'owned', 'public-domain'].every((s) => isPermitted(s as never))).toBe(true);
+    expect(['unknown', 'pending', 'restricted'].some((s) => isPermitted(s as never))).toBe(false);
+    expect(isPermitted(undefined)).toBe(false);
+  });
+
+  it('requires lyrics AND arrangements permission; offline permission is irrelevant', () => {
+    const demo = DEMO_SONGS[0];
+    expect(canExportSheet(demo)).toBe(true);
+    expect(canExportSheet({ ...demo, permissions: { ...demo.permissions, lyrics: 'unknown' } })).toBe(false);
+    expect(canExportSheet({ ...demo, permissions: { ...demo.permissions, arrangements: 'pending' } })).toBe(false);
+    expect(canExportSheet({ ...demo, permissions: { ...demo.permissions, offline: 'restricted' } })).toBe(true);
+  });
+
+  it('no songbook (Kingdom) record can be exported', () => {
+    expect(SONGBOOK_SONGS.some(canExportSheet)).toBe(false);
+  });
+});
+
+describe('Nashville export content', () => {
+  it('a sheet renders the same chords as numbers relative to each section key', () => {
+    const song = DEMO_SONGS[0];
+    const sheet = buildSheet(song, song.arrangements[0], { lang: 'en' });
+    const first = sheet.sections.flatMap((s) => s.lines.flatMap((l) => l.chords.map((c) => ({ c: c.chord, k: s.key })))).find(Boolean)!;
+    expect(toNashville(first.c, first.k)).toMatch(/^[1-7]/);
   });
 });

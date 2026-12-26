@@ -82,6 +82,8 @@ const es: DeepPartial<Messages> = {
     originalKey: 'Tonalidad original', performanceKey: 'Tonalidad de ejecución', arrangement: 'Arreglo', arrangements: 'Arreglos',
     difficulty: 'Dificultad del arreglo', instrument: 'Instrumento', notation: 'Notación', voicing: 'Voicing', capo: 'Cejilla',
     tempo: 'Tempo', time: 'Compás', transpose: 'Transportar', down: 'Bajar un semitono', up: 'Subir un semitono', resetKey: 'Volver a la tonalidad original',
+    exportPdf: 'Exportar PDF', exportPdfWhy: 'La exportación a PDF no está disponible: no se han concedido los permisos de letra y arreglo para este contenido.',
+    exportHint: 'Abre el diálogo de impresión del navegador: elige «Guardar como PDF».',
     resetOfficial: 'Volver a la tonalidad oficial', officialKey: 'Tonalidad oficial del servicio', practiceKeyWarning: 'La tonalidad de práctica {key} difiere de la tonalidad oficial {official}.',
     performance: 'Modo de ejecución', addToSetlist: 'Añadir al repertorio', source: 'Fuente y atribución', related: 'Lecciones relacionadas',
     sheetMusic: 'Partitura', view: 'Vista', lyricsChords: 'Letra y acordes', chordsOnly: 'Solo acordes', chordsInSong: 'Acordes de esta canción',

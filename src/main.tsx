@@ -8,6 +8,7 @@ import './design/components.css';
 import './design/layout.css';
 import './design/music.css';
 import './design/pages.css';
+import './design/print.css';
 import { App } from './App';
 
 createRoot(document.getElementById('root')!).render(

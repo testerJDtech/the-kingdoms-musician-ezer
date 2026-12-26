@@ -3,6 +3,7 @@ import { ADDITIONAL_SONGS, SONGBOOK_SONGS } from './songbook';
 import type { Song } from './types';
 
 export * from './types';
+export { canExportSheet, isPermitted } from './permissions';
 export { DEMO_SONGS } from './demoSongs';
 export { SONGBOOK_SONGS, ADDITIONAL_SONGS, CATEGORY_RANGES, SOURCE_PUBLICATION, categoryForNumber } from './songbook';
 export * from './setlists';
